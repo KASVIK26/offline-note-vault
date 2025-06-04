@@ -2,6 +2,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { useAuth } from './useAuth';
 
 export interface Note {
   id: string;
@@ -61,6 +62,7 @@ export const useCategories = () => {
 
 export const useCreateNote = () => {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   return useMutation({
     mutationFn: async ({ title, content, categoryId }: { 
@@ -68,12 +70,15 @@ export const useCreateNote = () => {
       content?: string; 
       categoryId?: string;
     }) => {
+      if (!user) throw new Error('User not authenticated');
+
       const { data, error } = await supabase
         .from('notes')
         .insert({
           title,
           content: content || '',
           category_id: categoryId || null,
+          user_id: user.id,
         })
         .select()
         .single();
