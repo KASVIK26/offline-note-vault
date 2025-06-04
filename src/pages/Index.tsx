@@ -1,13 +1,34 @@
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Search, Calendar, User, Edit3, Plus, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { Navigate, useNavigate } from "react-router-dom";
 
 const Index = () => {
   const [selectedCategory, setSelectedCategory] = useState("To-Do");
+  const { user, loading, signInWithGoogle } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (user) {
+      navigate('/notes');
+    }
+  }, [user, navigate]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black flex items-center justify-center">
+        <div className="text-white">Loading...</div>
+      </div>
+    );
+  }
+
+  if (user) {
+    return <Navigate to="/notes" replace />;
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black text-white">
@@ -27,11 +48,17 @@ const Index = () => {
               </div>
               
               <div className="space-y-4">
-                <Button className="w-full bg-white text-black hover:bg-gray-100 py-3 text-lg font-medium rounded-xl flex items-center justify-center gap-3">
+                <Button 
+                  className="w-full bg-white text-black hover:bg-gray-100 py-3 text-lg font-medium rounded-xl flex items-center justify-center gap-3"
+                  onClick={signInWithGoogle}
+                >
                   <img src="/lovable-uploads/bfb73576-d11a-4d47-9026-075df4c172eb.png" alt="Google" className="w-5 h-5" />
                   Log In with Google
                 </Button>
-                <Button className="w-full bg-gray-800 hover:bg-gray-700 border border-gray-600 py-3 text-lg font-medium rounded-xl flex items-center justify-center gap-3">
+                <Button 
+                  className="w-full bg-gray-800 hover:bg-gray-700 border border-gray-600 py-3 text-lg font-medium rounded-xl flex items-center justify-center gap-3"
+                  disabled
+                >
                   <img src="/lovable-uploads/7f2f3511-9bfb-4885-9c8f-1b70f45b29a5.png" alt="Apple" className="w-5 h-5" />
                   Log In with Apple
                 </Button>
@@ -70,9 +97,10 @@ const Index = () => {
               <div className="flex items-center gap-4">
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                  <Input 
+                  <input 
                     placeholder="Search your note" 
-                    className="pl-10 bg-gray-800 border-gray-600 text-white placeholder-gray-400 rounded-xl w-64"
+                    className="pl-10 bg-gray-800 border border-gray-600 text-white placeholder-gray-400 rounded-xl w-64 px-3 py-2"
+                    readOnly
                   />
                 </div>
               </div>
